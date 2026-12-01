@@ -950,7 +950,7 @@ fn main() -> eframe::Result {
             // The Launcher installs Nightly; Help › Check for Updates says so instead.
             app.use_launcher_updates();
         } else {
-            app.set_startup_update_check(true);
+            app.set_startup_update_check(false);
             // After the preferences, so the reason it gives is in the interface language.
             if updates_unsafe {
                 app.disable_self_update();
