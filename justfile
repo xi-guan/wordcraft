@@ -10,14 +10,17 @@ work := target / "macos-package"
 _default:
     @just --list --unsorted --list-heading '' --list-prefix='- '
 
-# sync the fork with upstream, then rebase local work onto origin/main
-pull:
+# rebase main onto upstream (or a reviewed commit), then push it to the fork with --force-with-lease
+pull rev="upstream/main":
     #!/usr/bin/env bash
     set -euo pipefail
-    echo "→ syncing fork with upstream"
-    gh repo sync xi-guan/wordcraft
-    echo "→ pulling from origin with rebase"
-    git pull --rebase --autostash origin main
+    [[ "$(git branch --show-current)" == main ]] || { echo "✗ switch to main first" >&2; exit 1; }
+    echo "→ fetching upstream"
+    git fetch upstream
+    echo "→ rebasing main onto {{ rev }}"
+    git rebase --autostash "{{ rev }}" || { echo "✗ rebase stopped: resolve, git rebase --continue, then git push --force-with-lease origin main" >&2; exit 1; }
+    echo "→ pushing main to origin"
+    git push --force-with-lease origin main
     echo "✓ pull complete"
 
 # check out craft-i18n at craft-i18n.rev, add the wasm target, fetch crates
